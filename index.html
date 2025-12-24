@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>🛍️ متجر إلكتروني</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma;background:#f3f4f6}
+.hidden{display:none}
+button{cursor:pointer;border:none;border-radius:10px;font-weight:bold}
+input{width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #ccc}
+.container{max-width:1200px;margin:auto;padding:20px}
+
+header{
+  background:linear-gradient(to right,#7c3aed,#2563eb);
+  color:white;padding:15px;
+  display:flex;justify-content:space-between;align-items:center
+}
+header button{background:rgba(255,255,255,.2);color:white;padding:8px 15px}
+
+.auth{
+  max-width:400px;margin:80px auto;background:white;
+  padding:30px;border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15)
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="auth">
+  <h2>تسجيل الدخول</h2>
+  <input id="loginUser" placeholder="اسم المستخدم">
+  <input id="loginPass" type="password" placeholder="كلمة المرور">
+  <button onclick="login()">دخول</button>
+  <p>admin / admin123</p>
+  <p>carlos / 123456</p>
+</div>
+
+<!-- HEADER -->
+<header id="header" class="hidden">
+  <div>👤 <span id="currentUser"></span></div>
+  <div>
+    <button onclick="goHome()">🏠</button>
+    <button id="adminBtn" class="hidden" onclick="goAdmin()">⚙️ Admin</button>
+    <button onclick="logout()">خروج</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<div id="homePage" class="container hidden">
+  <h2>مرحبا بك في المتجر</h2>
+</div>
+
+<script>
+let currentUser = null;
+
+/* ===== LOGIN ===== */
+function login(){
+  const username = loginUser.value;
+  const password = loginPass.value;
+
+  fetch("/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username,password})
+  })
+  .then(res=>{
+    if(!res.ok) throw new Error();
+    return res.json();
+  })
+  .then(data=>{
+    currentUser = data; // ✅ الدور الحقيقي من السيرفر
+    showApp();
+  })
+  .catch(()=>alert("بيانات خاطئة"));
+}
+
+function logout(){
+  location.reload();
+}
+
+/* ===== UI ===== */
+function showApp(){
+  loginPage.classList.add("hidden");
+  header.classList.remove("hidden");
+  homePage.classList.remove("hidden");
+  currentUserSpan = currentUser.username;
+  currentUser.innerText = currentUser.username;
+
+  // ✅ Admin button based on server response
+  if(currentUser.admin){
+    adminBtn.classList.remove("hidden");
+  }
+}
+
+function goHome(){
+  homePage.classList.remove("hidden");
+}
+
+function goAdmin(){
+  window.location.href = "/admin";
+}
+</script>
+
+</body>
+</html>
